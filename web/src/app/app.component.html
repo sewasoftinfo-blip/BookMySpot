@@ -1,0 +1,67 @@
+<header>
+  <div class="brand">BOOK<span>MY</span>SPOT</div>
+  <div class="host" [class.down]="!apiHost()">
+    @if (apiHost()) { API host: <code>{{ apiHost() }}</code> } @else { API offline }
+  </div>
+</header>
+
+<main>
+  @if (message(); as m) {
+    <div class="alert" [class.error]="m.kind === 'error'">{{ m.text }}</div>
+  }
+
+  <section>
+    <h2>Spots</h2>
+    <div class="spots">
+      @for (s of spots(); track s.id) {
+        <button class="spot" [class.active]="selected()?.id === s.id" (click)="select(s)">
+          <strong>{{ s.name }}</strong>
+          <span>{{ s.location }}</span>
+          <em>{{ s.pricePerDay | currency }} / day</em>
+        </button>
+      } @empty {
+        <p class="muted">No spots loaded yet. Is the API running?</p>
+      }
+    </div>
+  </section>
+
+  @if (selected(); as spot) {
+    <section>
+      <h2>Book {{ spot.name }}</h2>
+      <form class="form" (ngSubmit)="book()" #f="ngForm">
+        <label>Name <input name="name" [(ngModel)]="form.customerName" required /></label>
+        <label>Email <input name="email" type="email" [(ngModel)]="form.email" required email /></label>
+        <label>Date <input name="date" type="date" [(ngModel)]="form.date" required /></label>
+        <button class="primary" [disabled]="f.invalid || saving()">
+          {{ saving() ? 'Booking...' : 'Confirm booking' }}
+        </button>
+      </form>
+    </section>
+  }
+
+  <section>
+    <h2>Bookings</h2>
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Spot</th><th>Guest</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (b of bookings(); track b.id) {
+          <tr>
+            <td><code>{{ b.code }}</code></td>
+            <td>{{ b.spotName }}</td>
+            <td>{{ b.customerName }}</td>
+            <td>{{ b.date | date: 'mediumDate' }}</td>
+            <td>
+              <button class="primary small" (click)="printTicket(b)" [disabled]="printing() === b.id">
+                {{ printing() === b.id ? 'Printing...' : 'Print ticket' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No bookings yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>
