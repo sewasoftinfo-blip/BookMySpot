@@ -11,13 +11,21 @@ services:
     build: ./api
     environment:
       ConnectionStrings__Default: "Data Source=/app/data/bookmyspot.db"
+      Chrome__WsEndpoint: "ws://chrome:3000"
     volumes:
       - bookmyspot-data:/app/data
+    depends_on:
+      - chrome
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  chrome:
+    image: ghcr.io/browserless/chromium:latest
+    environment:
+      CONCURRENT: "5"
 
 volumes:
   bookmyspot-data:
